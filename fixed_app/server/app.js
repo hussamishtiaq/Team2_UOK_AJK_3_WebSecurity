@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { ALLOWED_ORIGINS, DIST_DIR, PUBLIC_DIR, SESSION_SECRET } from './config.js';
 import { router } from './routes.js';
 
+
 export const app = express();
 app.disable('x-powered-by');
 
