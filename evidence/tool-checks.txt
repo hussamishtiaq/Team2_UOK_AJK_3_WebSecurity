@@ -1,0 +1,20 @@
+Testing tool: scope, validation and error handling checks
+Extra 'target' field -> {"error":"Unknown field \"target\" in request."} [HTTP 400]
+Target inside inputs -> {"error":"Unknown field \"target\" in V1 inputs."} [HTTP 400]
+Unknown test ID -> {"error":"Unknown test ID."} [HTTP 404]
+Unsafe V5 token -> {"error":"V5 token contains characters that are not allowed."} [HTTP 400]
+Over-long input -> {"error":"V1 injection must be text of at most 120 characters."} [HTTP 400]
+Foreign Origin -> {"error":"Request origin is not allowed."} [HTTP 403]
+Foreign Host header -> {"error":"Request origin is not allowed."} [HTTP 403]
+Non-JSON POST -> {"error":"Send JSON."} [HTTP 415]
+V2 given the CORRECT password (must not become a finding):
+   V2 INCONCLUSIVE/ERROR - Control failed: normal login answered 200 for this password, so it cannot be treated as incorrect.
+V4 with a profile ID that does not exist:
+   V4 INCONCLUSIVE/ERROR - Could not confirm that profile 999 holds the marker (admin request 404).
+Portal stopped, Run All:
+   V1 INCONCLUSIVE/ERROR - POST /api/auth/login failed (is the portal running?).
+   V2 INCONCLUSIVE/ERROR - POST /api/auth/login failed (is the portal running?).
+   V3 INCONCLUSIVE/ERROR - POST /api/auth/login failed (is the portal running?).
+   V4 INCONCLUSIVE/ERROR - POST /api/auth/login failed (is the portal running?).
+   V5 INCONCLUSIVE/ERROR - GET /search failed (is the portal running?).
+Health while portal stopped -> {"service":"pentest-tool","target":"http://127.0.0.1:5000","portal":{"reachable":false,"error":"The portal is not reachable. Start one portal build on port 5000."}} [HTTP 200]

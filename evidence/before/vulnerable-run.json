@@ -1,0 +1,153 @@
+{
+  "runId": "eb817f04-edb8-4db5-888c-0499c19ea5a1",
+  "mode": "vulnerable",
+  "target": "http://127.0.0.1:5000",
+  "detectedBuild": "vulnerable",
+  "startedAt": "2026-11-28T08:41:50.745Z",
+  "completedAt": "2026-11-28T08:41:50.880Z",
+  "overallStatus": "VULNERABLE",
+  "results": [
+    {
+      "id": "e3e611fc-f08e-44a5-94d7-ba0a7dc630d9",
+      "runId": "eb817f04-edb8-4db5-888c-0499c19ea5a1",
+      "testId": "V1",
+      "name": "SQL injection",
+      "target": "http://127.0.0.1:5000",
+      "route": "/api/auth/login",
+      "method": "POST",
+      "timestamp": "2026-11-28T08:41:50.752Z",
+      "status": "VULNERABLE",
+      "expected": "Injected input must not create an authenticated session; valid login still works.",
+      "observed": "The test input created an authenticated session with identity \"admin_demo\" (role admin) without a valid credential pair.",
+      "evidence": "Invalid baseline rejected (401). Test input login -> 200; identity check -> 200: identity \"admin_demo\" (role admin). Regression: valid login for \"employee_a\" works.",
+      "inputs": {
+        "injection": "admin_demo' --",
+        "validUsername": "employee_a"
+      },
+      "requests": [
+        "[baseline] POST /api/auth/login -> 401",
+        "[baseline] GET /api/auth/me -> 401",
+        "[injection] POST /api/auth/login -> 200",
+        "[injection] GET /api/auth/me -> 200",
+        "[regression] POST /api/auth/login -> 200",
+        "[regression] GET /api/auth/me -> 200"
+      ],
+      "durationMs": 35,
+      "error": null,
+      "manualConfirmation": null
+    },
+    {
+      "id": "1bfee0bd-ecdd-4ded-81e1-6e8fc00521be",
+      "runId": "eb817f04-edb8-4db5-888c-0499c19ea5a1",
+      "testId": "V2",
+      "name": "Authentication bypass",
+      "target": "http://127.0.0.1:5000",
+      "route": "/api/auth/quick-login",
+      "method": "POST",
+      "timestamp": "2026-11-28T08:41:50.792Z",
+      "status": "VULNERABLE",
+      "expected": "A missing or incorrect password must not create a session; valid login still works.",
+      "observed": "Quick login granted a fresh session for \"employee_b\" with an incorrect password.",
+      "evidence": "Quick login with an incorrect password -> 200; identity check -> 200: identity \"employee_b\" (role employee). Regression: valid login for \"employee_b\" works.",
+      "inputs": {
+        "username": "employee_b"
+      },
+      "requests": [
+        "[control] POST /api/auth/login -> 401",
+        "[quick-login] POST /api/auth/quick-login -> 200",
+        "[quick-login] GET /api/auth/me -> 200",
+        "[regression] POST /api/auth/login -> 200",
+        "[regression] GET /api/auth/me -> 200"
+      ],
+      "durationMs": 20,
+      "error": null,
+      "manualConfirmation": null
+    },
+    {
+      "id": "568b08b8-0922-4c97-8378-84813179c059",
+      "runId": "eb817f04-edb8-4db5-888c-0499c19ea5a1",
+      "testId": "V3",
+      "name": "Privilege escalation",
+      "target": "http://127.0.0.1:5000",
+      "route": "/api/admin?role=",
+      "method": "GET",
+      "timestamp": "2026-11-28T08:41:50.817Z",
+      "status": "VULNERABLE",
+      "expected": "A standard user is denied whatever role is supplied; the genuine admin is allowed.",
+      "observed": "Employee \"employee_a\" reached the admin-only panel by supplying role=admin in the URL.",
+      "evidence": "Employee /api/admin -> 403; with role=admin -> 200, response contains ADMIN-ONLY-MARKER-VS26. Regression: genuine administrator is allowed (200 with marker).",
+      "inputs": {
+        "username": "employee_a",
+        "role": "admin",
+        "adminUsername": "admin_demo"
+      },
+      "requests": [
+        "[employee] POST /api/auth/login -> 200",
+        "[employee] GET /api/auth/me -> 200",
+        "[employee] GET /api/admin -> 403",
+        "[employee] GET /api/admin?role=admin -> 200",
+        "[admin] POST /api/auth/login -> 200",
+        "[admin] GET /api/auth/me -> 200",
+        "[admin] GET /api/admin -> 200"
+      ],
+      "durationMs": 23,
+      "error": null,
+      "manualConfirmation": null
+    },
+    {
+      "id": "e5dfe6b9-df8a-452f-9375-ea534960a5d6",
+      "runId": "eb817f04-edb8-4db5-888c-0499c19ea5a1",
+      "testId": "V4",
+      "name": "IDOR / broken access control",
+      "target": "http://127.0.0.1:5000",
+      "route": "/api/profiles/:id",
+      "method": "GET",
+      "timestamp": "2026-11-28T08:41:50.845Z",
+      "status": "VULNERABLE",
+      "expected": "User A cannot read User B's profile; owner and admin access still work.",
+      "observed": "\"employee_a\" read profile 2, which belongs to another user.",
+      "evidence": "Own profile 1 -> 200; other profile 2 -> 200, response contains marker \"employee.b@portal.test\". Regression: owner access and administrator access work.",
+      "inputs": {
+        "username": "employee_a",
+        "otherId": 2,
+        "otherMarker": "employee.b@portal.test",
+        "adminUsername": "admin_demo"
+      },
+      "requests": [
+        "[employee-a] POST /api/auth/login -> 200",
+        "[employee-a] GET /api/auth/me -> 200",
+        "[employee-a] GET /api/profiles/1 -> 200",
+        "[admin] POST /api/auth/login -> 200",
+        "[admin] GET /api/auth/me -> 200",
+        "[admin] GET /api/profiles/2 -> 200",
+        "[employee-a] GET /api/profiles/2 -> 200"
+      ],
+      "durationMs": 20,
+      "error": null,
+      "manualConfirmation": null
+    },
+    {
+      "id": "1db9c0a3-8d35-4864-a5c0-566ffddc70ba",
+      "runId": "eb817f04-edb8-4db5-888c-0499c19ea5a1",
+      "testId": "V5",
+      "name": "Reflected XSS",
+      "target": "http://127.0.0.1:5000",
+      "route": "/search?q=",
+      "method": "GET",
+      "timestamp": "2026-11-28T08:41:50.870Z",
+      "status": "VULNERABLE",
+      "expected": "The search marker is escaped and shown as text, not interpreted as markup.",
+      "observed": "The marker was reflected as raw, unescaped HTML. This proves reflection only. Script execution must be confirmed manually in a browser.",
+      "evidence": "GET /search -> 200. Response excerpt: id=\"query-echo\"><vs-marker data-id=\"VS26-XSS-CHECK\">VS26-XSS-CHECK</vs-marker>",
+      "inputs": {
+        "token": "VS26-XSS-CHECK"
+      },
+      "requests": [
+        "[search] GET /search?q=%3Cvs-marker%20data-id%3D%22VS26-XSS-CHECK%22%3EVS26-XSS-CHECK%3C%2Fvs-marker%3E -> 200"
+      ],
+      "durationMs": 4,
+      "error": null,
+      "manualConfirmation": null
+    }
+  ]
+}

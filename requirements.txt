@@ -1,0 +1,16 @@
+# This project uses Node.js, so there are no Python packages to pip-install.
+# Prerequisites: Node.js 22.13 or newer (includes SQLite as node:sqlite), npm, a current browser.
+# Install the packages below with: npm install   (exact versions are in package-lock.json)
+cors 2.8.6
+express 5.3.0
+express-session 1.19.0
+react 19.3.1
+react-dom 19.3.1
+react-router-dom 7.18.7
+lucide-react 1.82.0
+vite 8.4.0
+@vitejs/plugin-react 6.3.0
+tailwindcss 4.3.5
+@tailwindcss/vite 4.3.5
+@fontsource-variable/dm-sans 5.3.0
+@fontsource-variable/manrope 5.3.0

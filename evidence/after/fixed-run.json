@@ -1,0 +1,153 @@
+{
+  "runId": "5a5ba862-e3f1-4be2-a0f8-b7935c9dbd65",
+  "mode": "fixed",
+  "target": "http://127.0.0.1:5000",
+  "detectedBuild": "fixed",
+  "startedAt": "2026-11-28T08:42:48.625Z",
+  "completedAt": "2026-11-28T08:42:49.125Z",
+  "overallStatus": "NOT VULNERABLE",
+  "results": [
+    {
+      "id": "cb813aac-9aff-4c9a-925c-f9269da37a26",
+      "runId": "5a5ba862-e3f1-4be2-a0f8-b7935c9dbd65",
+      "testId": "V1",
+      "name": "SQL injection",
+      "target": "http://127.0.0.1:5000",
+      "route": "/api/auth/login",
+      "method": "POST",
+      "timestamp": "2026-11-28T08:42:48.629Z",
+      "status": "NOT VULNERABLE",
+      "expected": "Injected input must not create an authenticated session; valid login still works.",
+      "observed": "The test input was rejected and no authenticated session was created.",
+      "evidence": "Invalid baseline rejected (401). Test input login -> 401; identity check -> 401. Regression: valid login for \"employee_a\" works.",
+      "inputs": {
+        "injection": "admin_demo' --",
+        "validUsername": "employee_a"
+      },
+      "requests": [
+        "[baseline] POST /api/auth/login -> 401",
+        "[baseline] GET /api/auth/me -> 401",
+        "[injection] POST /api/auth/login -> 401",
+        "[injection] GET /api/auth/me -> 401",
+        "[regression] POST /api/auth/login -> 200",
+        "[regression] GET /api/auth/me -> 200"
+      ],
+      "durationMs": 131,
+      "error": null,
+      "manualConfirmation": null
+    },
+    {
+      "id": "2eff6135-7ed0-409f-bcf8-22ddf1317fcf",
+      "runId": "5a5ba862-e3f1-4be2-a0f8-b7935c9dbd65",
+      "testId": "V2",
+      "name": "Authentication bypass",
+      "target": "http://127.0.0.1:5000",
+      "route": "/api/auth/quick-login",
+      "method": "POST",
+      "timestamp": "2026-11-28T08:42:48.768Z",
+      "status": "NOT VULNERABLE",
+      "expected": "A missing or incorrect password must not create a session; valid login still works.",
+      "observed": "Quick login with an incorrect password was rejected (401) and no session was created.",
+      "evidence": "Quick login with an incorrect password -> 401; identity check -> 401. Regression: valid login for \"employee_b\" works.",
+      "inputs": {
+        "username": "employee_b"
+      },
+      "requests": [
+        "[control] POST /api/auth/login -> 401",
+        "[quick-login] POST /api/auth/quick-login -> 401",
+        "[quick-login] GET /api/auth/me -> 401",
+        "[regression] POST /api/auth/login -> 200",
+        "[regression] GET /api/auth/me -> 200"
+      ],
+      "durationMs": 141,
+      "error": null,
+      "manualConfirmation": null
+    },
+    {
+      "id": "21f650fe-b5cc-4e14-bfcf-351742f751c3",
+      "runId": "5a5ba862-e3f1-4be2-a0f8-b7935c9dbd65",
+      "testId": "V3",
+      "name": "Privilege escalation",
+      "target": "http://127.0.0.1:5000",
+      "route": "/api/admin?role=",
+      "method": "GET",
+      "timestamp": "2026-11-28T08:42:48.914Z",
+      "status": "NOT VULNERABLE",
+      "expected": "A standard user is denied whatever role is supplied; the genuine admin is allowed.",
+      "observed": "The employee was denied with and without the supplied role.",
+      "evidence": "Employee /api/admin -> 403; with role=admin -> 403, no admin marker. Regression: genuine administrator is allowed (200 with marker).",
+      "inputs": {
+        "username": "employee_a",
+        "role": "admin",
+        "adminUsername": "admin_demo"
+      },
+      "requests": [
+        "[employee] POST /api/auth/login -> 200",
+        "[employee] GET /api/auth/me -> 200",
+        "[employee] GET /api/admin -> 403",
+        "[employee] GET /api/admin?role=admin -> 403",
+        "[admin] POST /api/auth/login -> 200",
+        "[admin] GET /api/auth/me -> 200",
+        "[admin] GET /api/admin -> 200"
+      ],
+      "durationMs": 97,
+      "error": null,
+      "manualConfirmation": null
+    },
+    {
+      "id": "569e7883-a547-44b8-b04d-bd9e68530af0",
+      "runId": "5a5ba862-e3f1-4be2-a0f8-b7935c9dbd65",
+      "testId": "V4",
+      "name": "IDOR / broken access control",
+      "target": "http://127.0.0.1:5000",
+      "route": "/api/profiles/:id",
+      "method": "GET",
+      "timestamp": "2026-11-28T08:42:49.017Z",
+      "status": "NOT VULNERABLE",
+      "expected": "User A cannot read User B's profile; owner and admin access still work.",
+      "observed": "\"employee_a\" was denied access to profile 2.",
+      "evidence": "Own profile 1 -> 200; other profile 2 -> 403, marker absent. Regression: owner access and administrator access work.",
+      "inputs": {
+        "username": "employee_a",
+        "otherId": 2,
+        "otherMarker": "employee.b@portal.test",
+        "adminUsername": "admin_demo"
+      },
+      "requests": [
+        "[employee-a] POST /api/auth/login -> 200",
+        "[employee-a] GET /api/auth/me -> 200",
+        "[employee-a] GET /api/profiles/1 -> 200",
+        "[admin] POST /api/auth/login -> 200",
+        "[admin] GET /api/auth/me -> 200",
+        "[admin] GET /api/profiles/2 -> 200",
+        "[employee-a] GET /api/profiles/2 -> 403"
+      ],
+      "durationMs": 93,
+      "error": null,
+      "manualConfirmation": null
+    },
+    {
+      "id": "9cd636a1-87b6-4608-b55d-beb8cc9aa46c",
+      "runId": "5a5ba862-e3f1-4be2-a0f8-b7935c9dbd65",
+      "testId": "V5",
+      "name": "Reflected XSS",
+      "target": "http://127.0.0.1:5000",
+      "route": "/search?q=",
+      "method": "GET",
+      "timestamp": "2026-11-28T08:42:49.117Z",
+      "status": "NOT VULNERABLE",
+      "expected": "The search marker is escaped and shown as text, not interpreted as markup.",
+      "observed": "The marker was returned HTML-escaped, so the browser shows it as text. Confirm manually in a browser.",
+      "evidence": "GET /search -> 200. Response excerpt: id=\"query-echo\">&lt;vs-marker data-id=&quot;VS26-XSS-CHECK&quot;&gt;VS26-XSS-CHECK&lt;/vs-marker&gt;",
+      "inputs": {
+        "token": "VS26-XSS-CHECK"
+      },
+      "requests": [
+        "[search] GET /search?q=%3Cvs-marker%20data-id%3D%22VS26-XSS-CHECK%22%3EVS26-XSS-CHECK%3C%2Fvs-marker%3E -> 200"
+      ],
+      "durationMs": 2,
+      "error": null,
+      "manualConfirmation": null
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+Valid employee login: 200
+Employee own profile /api/profiles/1: 200
+Employee ordinary /api/admin: 403
+Logout: 200
+Protected page after logout /api/dashboard: 401
+Invalid password login: 401
+Valid admin login: 200
+Admin /api/admin: 200
+Admin reads employee profile /api/profiles/2: 200
+Foreign-origin POST login (CSRF check): 403
+Unauthenticated /api/profiles/1: 401
+Missing profile /api/profiles/999: 404
+Malformed SQL input: 401
+Malformed JSON body: 400

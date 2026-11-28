@@ -1,0 +1,21 @@
+// Synthetic workplace resources shown on the search page. No user accounts or personal data.
+export const RECORDS = [
+  ['Annual Leave Policy', 'HR', 'How to request and plan time off.'],
+  ['Benefits Guide', 'HR', 'Health cover and staff benefits.'],
+  ['Cafeteria Menu', 'Facilities', 'Weekly meals and opening hours.'],
+  ['Code of Conduct', 'Policy', 'Standards expected from everyone.'],
+  ['Dress Code', 'Policy', 'What to wear at work and at events.'],
+  ['Expense Claims', 'Finance', 'Submit receipts and get repaid.'],
+  ['Fire Safety', 'Safety', 'Exits, assembly points and drills.'],
+  ['Holiday Calendar', 'HR', 'Public and company holidays.'],
+  ['IT Helpdesk', 'IT', 'Report a problem with a device or account.'],
+  ['Meeting Room Booking', 'Facilities', 'Reserve a room for your team.'],
+  ['Onboarding Checklist', 'HR', 'First week tasks for new joiners.'],
+  ['Parking Permits', 'Facilities', 'Apply for a parking space.'],
+  ['Payroll Dates', 'Finance', 'Salary dates and payslip help.'],
+  ['Remote Work Policy', 'Policy', 'Rules for working away from the office.'],
+  ['Security Awareness', 'IT', 'Spot phishing and keep data safe.'],
+  ['Training Courses', 'Learning', 'Courses open to all staff.'],
+  ['VPN Setup', 'IT', 'Connect securely from home.'],
+  ['Wi-Fi Access', 'IT', 'Join the office wireless network.'],
+].sort(([a], [b]) => a.localeCompare(b));

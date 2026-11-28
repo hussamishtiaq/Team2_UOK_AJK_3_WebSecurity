@@ -1,0 +1,15 @@
+{
+  "name": "visio-spark-websecurity",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "workspaces": ["vulnerable_app", "fixed_app", "pentest_tool"],
+  "scripts": {
+    "setup": "npm install && npm run build && npm run seed",
+    "build": "npm run build --workspaces --if-present",
+    "seed": "npm run seed --workspaces --if-present",
+    "start:vulnerable": "npm start -w vulnerable_app",
+    "start:fixed": "npm start -w fixed_app",
+    "start:tool": "npm start -w pentest_tool"
+  }
+}
